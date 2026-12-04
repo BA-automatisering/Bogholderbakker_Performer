@@ -48,6 +48,60 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
     """Do the primary process of the robot."""
     #orchestrator_connection.log_trace("Running process...")
     
+    def more_than_200(session, id_str):
+        try:
+            return session.findById(id_str)
+        except Exception:
+            return None
+    
+    def goto_bogholderbakker_i_SAP():
+        #orchestrator_connection.log_trace("goto_bogholderbakker_i_SAP started...")
+        time.sleep(3)
+        obj_sess = get_client_func.get_client()
+        obj_sess.findById("wnd[0]").maximize()
+        obj_sess.findById("wnd[0]/usr/cntlIMAGE_CONTAINER/shellcont/shell/shellcont[0]/shell").expandNode("0000001203")
+        obj_sess.findById("wnd[0]/usr/cntlIMAGE_CONTAINER/shellcont/shell/shellcont[0]/shell").selectedNode = "0000001204"
+        obj_sess.findById("wnd[0]/usr/cntlIMAGE_CONTAINER/shellcont/shell/shellcont[0]/shell").topNode = "0000000354"
+        obj_sess.findById("wnd[0]/usr/cntlIMAGE_CONTAINER/shellcont/shell/shellcont[0]/shell").doubleClickNode("0000001204")
+        
+        btn = more_than_200(obj_sess, "wnd[1]/usr/btnDY_VAROPTION3")
+        if btn:
+            btn.press()
+        else:
+            print("Not more than 200 in inboks")
+            
+        obj_sess.findById("wnd[0]/usr/cntlSINWP_CONTAINER/shellcont/shell/shellcont[0]/shell").expandNode("          5")
+        obj_sess.findById("wnd[0]/usr/cntlSINWP_CONTAINER/shellcont/shell/shellcont[0]/shell").topNode = "          1"
+        obj_sess.findById("wnd[0]/usr/cntlSINWP_CONTAINER/shellcont/shell/shellcont[0]/shell").expandNode("         24")
+        obj_sess.findById("wnd[0]/usr/cntlSINWP_CONTAINER/shellcont/shell/shellcont[0]/shell").topNode = "          1"
+    
+    def go_to_specific_bakke():
+        #orchestrator_connection.log_trace("go_to_specifik_bakkke started...")
+        #obj_sess = get_client()
+        obj_sess = get_client_func.get_client()
+        
+        tree = obj_sess.findById("wnd[0]/usr/cntlSINWP_CONTAINER/shellcont/shell/shellcont[0]/shell")
+        node_keys = tree.GetAllNodeKeys()
+        selectedNodeList = []
+        for key in node_keys:
+            #print(key, "-", tree.GetNodeTextByKey(key)) #Viser sammenhæng mellem navn og nummer
+            selectedNodeList.append({"key":key,"name":tree.GetNodeTextByKey(key)})
+            
+        id = next((p for p in selectedNodeList if p["name"].lower() == globals.aktuel_bogholderbakke.lower()), None)
+
+        if not id == None:
+            for x in id.items():
+                if x[0] == "key":
+                    nr = x[1]
+
+            obj_sess.findById("wnd[0]").maximize()
+            obj_sess.findById("wnd[0]/usr/cntlSINWP_CONTAINER/shellcont/shell/shellcont[0]/shell").selectedNode = "         24"
+            obj_sess.findById("wnd[0]/usr/cntlSINWP_CONTAINER/shellcont/shell/shellcont[0]/shell").selectedNode = nr  #Her er nummer som passer med navnet
+
+        else:
+            orchestrator_connection.log_trace(f"Bogholderbakken '{globals.aktuel_bogholderbakke}' er ikke aktuel lige nu...")
+            print(f"Bogholderbakken '{globals.aktuel_bogholderbakke}' er ikke aktuel lige nu...")
+            raise BusinessError(f"Bogholderbakken '{globals.aktuel_bogholderbakke}' er ikke aktuel lige nu...")
         
     def add_queue_items_to_queue(target, source):
         # Prepare references and data for the bulk creation function
@@ -125,7 +179,9 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
     if queue_type == None:
         queue_type=""
     
-    
+    if not globals.aktuel_Queue == "Bogholderbakke_FakturaKontrolCenter":
+        goto_bogholderbakker_i_SAP()
+        go_to_specific_bakke()
     
     globals.item_count += 1
     orchestrator_connection.log_trace(str(globals.item_count)+" NEW: "+title)

@@ -7,6 +7,8 @@ from robot_framework import globals
 from robot_framework import lists
 from robot_framework.SQL.sql_handler import SqlHandler
 #from robot_framework.SQL import sql_handler
+from robot_framework import globals
+from OpenOrchestrator.database.queues import QueueStatus
 
 
 from OpenOrchestrator.orchestrator_connection.connection import (
@@ -23,8 +25,8 @@ from sqlalchemy import create_engine, text
 
 orchestrator_connection = OrchestratorConnection(
     "Bogholderbakker_Performer_sandbox",
-    os.getenv("OpenOrchestratorSQL_prod"),
-    os.getenv("OpenOrchestratorKey_prod"),
+    os.getenv("OpenOrchestratorSQL"),
+    os.getenv("OpenOrchestratorKey"),
     None,
     None,
     None
@@ -75,15 +77,22 @@ lists.send_driftliste(orchestrator_connection, globals.aktuel_bogholderbakke)
 
 reset.open_all(orchestrator_connection)
 
+
+queue_element_1 = orchestrator_connection.get_next_queue_element("Bogholderbakker_Skal_Behandles")
+specific_content_1 = json.loads(queue_element_1.data)
+
+# Assign variables from SpecificContent
+globals.aktuel_bogholderbakke = specific_content_1.get("Bakke", None)
+globals.aktuel_Queue = specific_content_1.get("Queue", None)
     
 n = 1
 while n < 50:
-
-
-
-    queue_element = orchestrator_connection.get_next_queue_element('Bogholderbakke_KombitFaktura')
+    if n == 1:
+        orchestrator_connection.set_queue_element_status(queue_element_1.id, QueueStatus.DONE)
+    queue_element = orchestrator_connection.get_next_queue_element(globals.aktuel_Queue)
     process(orchestrator_connection, queue_element)
     n += 1
+    
 
 
     

@@ -37,6 +37,14 @@ def main():
     error_count = 0
     task_count = 0
     
+    queue_element_1 = None
+    queue_element_1 = orchestrator_connection.get_next_queue_element("Bogholderbakker_Skal_Behandles")
+    specific_content_1 = json.loads(queue_element_1.data)
+    # Assign variables from SpecificContent
+    globals.aktuel_bogholderbakke = specific_content_1.get("Bakke", None)
+    globals.aktuel_Queue = specific_content_1.get("Queue", None)
+    orchestrator_connection.log_trace()
+    
     # Retry loop
     for _ in range(globals.range_max_retry_count):
         try:
@@ -46,14 +54,13 @@ def main():
             while task_count < config.MAX_TASK_COUNT:
                 task_count += 1
                 
-                if globals.item_count == 16 and globals.aktuel_bogholderbakke == "Bogholderbakke_HåndterAfvist":
-                    reset.reset(orchestrator_connection) #Tænker at der er brug for reset inden der køres videre
-                
                 #queue_element = orchestrator_connection.get_next_queue_element(config.QUEUE_NAME)    
-                queue_element = orchestrator_connection.get_next_queue_element(json.loads(orchestrator_connection.process_arguments)['aktuel_queue'])
+                #queue_element = orchestrator_connection.get_next_queue_element(json.loads(orchestrator_connection.process_arguments)['aktuel_queue'])
+                queue_element = orchestrator_connection.get_next_queue_element(globals.aktuel_Queue)
 
                 if not queue_element:
-                    orchestrator_connection.log_info("Queue empty.")
+                    orchestrator_connection.set_queue_element_status(queue_element_1.id, QueueStatus.DONE)
+                    orchestrator_connection.log_info("Queue empty. '"+ globals.aktuel_Queue + "' is DONE")
                     if not len(globals.manuelliste) == 0:
                         lists.send_manuelliste(orchestrator_connection, globals.aktuel_bogholderbakke)
                     else:
@@ -85,8 +92,6 @@ def main():
                     break  # Break queue loop
 
                 try:
-                    #sap_gui_auto = win32com.client.GetObject("SAPGUI")
-                    #orchestrator_connection.log_trace("sap_gui_auto: "+str(sap_gui_auto))
                     process.process(orchestrator_connection, queue_element)
                     orchestrator_connection.set_queue_element_status(queue_element.id, QueueStatus.DONE)
 

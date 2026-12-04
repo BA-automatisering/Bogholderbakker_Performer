@@ -103,7 +103,7 @@ def open_all(orchestrator_connection: OrchestratorConnection) -> None:
     driver = webdriver.Chrome(service=chrome_service, options=chrome_options)
     
     #Ved PROD bruges denne linje:
-    globals.aktuel_bogholderbakke = json.loads(orchestrator_connection.process_arguments)['aktuel_bogholderbakke']
+    #globals.aktuel_bogholderbakke = json.loads(orchestrator_connection.process_arguments)['aktuel_bogholderbakke']
 
     #Ved TEST lokalt bruges nedenstående parametre...
     #globals.aktuel_bogholderbakke = "Fakturahandl.07: Ændre faktura"
@@ -113,7 +113,7 @@ def open_all(orchestrator_connection: OrchestratorConnection) -> None:
     #globals.aktuel_bogholderbakke = "Fakturabeslut.04: Nul beløb i faktura"
     #globals.aktuel_bogholderbakke = "Fakturabeslut.08: Håndter afvist faktura"
     #globals.aktuel_bogholderbakke = "FakturaKontrolCenter"
-    
+    """
     match globals.aktuel_bogholderbakke:
         case "Fakturahandl.07: Ændre faktura":
             globals.aktuel_Queue = "Bogholderbakke_ÆndreFaktura"
@@ -134,6 +134,15 @@ def open_all(orchestrator_connection: OrchestratorConnection) -> None:
         globals.range_max_retry_count = 5
     else:
         globals.range_max_retry_count = globals.max_retry_count
+    """
+    """
+    queue_element_1 = orchestrator_connection.get_next_queue_element("Bogholderbakker_Skal_Behandles")
+    specific_content_1 = json.loads(queue_element_1.data)
+    
+    # Assign variables from SpecificContent
+    globals.aktuel_bogholderbakke = specific_content_1.get("Bakke", None)
+    globals.aktuel_Queue = specific_content_1.get("Queue", None)
+    """
         
     orchestrator_connection.log_trace("Running: "+globals.aktuel_bogholderbakke+" MAX_RETRY_COUNT: "+str(globals.range_max_retry_count))
     print("Running: "+globals.aktuel_bogholderbakke)
@@ -239,10 +248,10 @@ def open_all(orchestrator_connection: OrchestratorConnection) -> None:
     open_RI(driver)
     time.sleep(3)
     open_SAP(driver)
-    if not globals.aktuel_bogholderbakke == "FakturaKontrolCenter":    
+    """
+    if not globals.aktuel_Queue == "Bogholderbakke_FakturaKontrolCenter":
         goto_bogholderbakker_i_SAP()
-        go_to_specific_bakke()
-    #orchestrator_connection.log_trace("Opening all applications - end")
-
+    """
+    
     print("Opening all applications - end")
 

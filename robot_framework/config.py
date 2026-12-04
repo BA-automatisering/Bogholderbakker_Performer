@@ -39,7 +39,7 @@ ERROR_EMAIL = "Error Email Leif"
 # ----------------------
 
 # The name of the job queue (if any)
-QUEUE_NAME = None
+QUEUE_NAME = "Bogholderbakker_Skal_Behandles"
 
 
 # The limit on how many queue elements to process
