@@ -43,6 +43,7 @@ def main():
     # Assign variables from SpecificContent
     globals.aktuel_bogholderbakke = specific_content_1.get("Bakke", None)
     globals.aktuel_Queue = specific_content_1.get("Queue", None)
+    globals.queue_start = True
     orchestrator_connection.log_trace("Behandler Queue: "+globals.aktuel_Queue)
     
     # Retry loop

@@ -179,10 +179,12 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
     if queue_type == None:
         queue_type=""
     
-    if not globals.aktuel_Queue == "Bogholderbakke_FakturaKontrolCenter":
-        goto_bogholderbakker_i_SAP()
-        go_to_specific_bakke()
-    
+    if globals.queue_start == True:
+        if not globals.aktuel_Queue == "Bogholderbakke_FakturaKontrolCenter":
+            goto_bogholderbakker_i_SAP()
+            go_to_specific_bakke()
+            globals.queue_start = False
+        
     globals.item_count += 1
     orchestrator_connection.log_trace(str(globals.item_count)+" NEW: "+title)
     print(str(globals.item_count)+" NEW: "+title)
