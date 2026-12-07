@@ -9,7 +9,7 @@ from robot_framework.SQL.sql_handler import SqlHandler
 #from robot_framework.SQL import sql_handler
 from robot_framework import globals
 from OpenOrchestrator.database.queues import QueueStatus
-
+from datetime import date
 
 from OpenOrchestrator.orchestrator_connection.connection import (
     OrchestratorConnection
@@ -25,8 +25,8 @@ from sqlalchemy import create_engine, text
 
 orchestrator_connection = OrchestratorConnection(
     "Bogholderbakker_Performer_sandbox",
-    os.getenv("OpenOrchestratorSQL"),
-    os.getenv("OpenOrchestratorKey"),
+    os.getenv("OpenOrchestratorSQL_prod"),
+    os.getenv("OpenOrchestratorKey_prod"),
     None,
     None,
     None
@@ -74,6 +74,30 @@ for row in queue_data_dataframe.itertuples():
 lists.send_driftliste(orchestrator_connection, globals.aktuel_bogholderbakke)
 
 """
+def add_queue_items_to_queue(target, source):
+    # Prepare references and data for the bulk creation function
+    references = tuple(item["Reference"] for item in queue_items)  # Extract references as a tuple
+    data = tuple(json.dumps(item["SpecificContent"], ensure_ascii=False) for item in queue_items)  # Convert SpecificContent to JSON strings
+
+    # Bulk add queue items to OpenOrchestrator
+    
+    try:
+        orchestrator_connection.bulk_create_queue_elements(target, references, data, created_by=source)
+        orchestrator_connection.log_info(f"Successfully added {len(queue_items)} items to the queue.")
+    except Exception as e:
+        print(f"An error occurred while adding items to the queue: {str(e)}")
+        orchestrator_connection.log_error(f"An error occurred while adding items to the queue: {str(e)}")
+
+row_data = {
+    'Bakke':"FakturaKontrolCenter",
+    'Queue':"Bogholderbakke_FakturaKontrolCenter"
+}
+queue_items =[]
+queue_items.append({
+    "SpecificContent": row_data,
+    "Reference": date.today().strftime("%d.%m.%Y")
+})
+add_queue_items_to_queue("Bogholderbakker_Skal_Behandles", "Bogholderbakker_Performer")
 
 reset.open_all(orchestrator_connection)
 

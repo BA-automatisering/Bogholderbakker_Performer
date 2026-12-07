@@ -391,6 +391,17 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
                             })
                             add_queue_items_to_queue("Bogholderbakke_FakturaKontrolCenter","DobbeltFaktura")
                             
+                            row_data = {
+                                'Bakke':"FakturaKontrolCenter",
+                                'Queue':"Bogholderbakke_FakturaKontrolCenter"
+                            }
+                            queue_items =[]
+                            queue_items.append({
+                                "SpecificContent": row_data,
+                                "Reference": date.today().strftime("%d.%m.%Y")
+                            })
+                            add_queue_items_to_queue("Bogholderbakker_Skal_Behandles", "Bogholderbakker_Performer")
+                            
                             obj_sess.findById("wnd[0]/tbar[0]/btn[3]").press()
                             obj_sess.findById("wnd[0]/usr/cntlSWU20300CONTAINER/shellcont/shell").sapEvent("","","SAPEVENT:DECI:0000")
                             orchestrator_connection.set_queue_element_status(queue_element.id, QueueStatus.DONE, "Kun 1 faktura - frigives til bruger senere i dag")
