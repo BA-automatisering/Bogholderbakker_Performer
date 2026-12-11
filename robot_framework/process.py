@@ -49,14 +49,13 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
     """Do the primary process of the robot."""
     #orchestrator_connection.log_trace("Running process...")
     
-    def more_than_200(session, id_str):
+    def popup(session, id_str):
         try:
             return session.findById(id_str)
         except Exception:
             return None
     
     def goto_bogholderbakker_i_SAP():
-        #orchestrator_connection.log_trace("goto_bogholderbakker_i_SAP started...")
         time.sleep(3)
         obj_sess = get_client_func.get_client()
         obj_sess.findById("wnd[0]").maximize()
@@ -65,7 +64,7 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
         obj_sess.findById("wnd[0]/usr/cntlIMAGE_CONTAINER/shellcont/shell/shellcont[0]/shell").topNode = "0000000354"
         obj_sess.findById("wnd[0]/usr/cntlIMAGE_CONTAINER/shellcont/shell/shellcont[0]/shell").doubleClickNode("0000001204")
         
-        btn = more_than_200(obj_sess, "wnd[1]/usr/btnDY_VAROPTION3")
+        btn = popup(obj_sess, "wnd[1]/usr/btnDY_VAROPTION3")
         if btn:
             btn.press()
         else:
@@ -463,13 +462,9 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
                     window = app.window(title_re="Bilagsvisning")
                     window.set_focus()
                     orchestrator_connection.log_trace(str(globals.item_count)+" Bilagsvisning time2: "+datetime.datetime.now().strftime("%M-%S"))
-                    reset.kill_webview2(orchestrator_connection) #Hvis aktiv åbner og lukker Teams efter hvert kø-element
+                    reset.kill_webview2(orchestrator_connection) 
                     time.sleep(1)
                     obj_sess = get_client_func.get_client()
-                    #print("obj_sess= "+str(obj_sess))
-                    #if not str(obj_sess) == "<COMObject <unknown>>":
-                    #    obj_sess = get_client_func.get_client()
-                    #    orchestrator_connection.log_trace("obj_sess kaldt igen...")
                     time.sleep(1)
                     obj_sess.findById("wnd[0]/usr/cntlSWU20300CONTAINER/shellcont/shell").sapEvent("","","SAPEVENT:DECI:0002") #Fortsæt til manuel bogføring eller sletning
                     time.sleep(1)
@@ -511,6 +506,12 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
                         else:
                             obj_sess.findById("wnd[0]/mbar/menu[0]/menu[6]").select() #Klik Slet 
                             time.sleep(2)
+                            
+                            moms_billede = popup(obj_sess, "wnd[1]/usr/btnBUTTON_1")
+                            if moms_billede:
+                                moms_billede.press()
+                                orchestrator_connection.log_trace(str(globals.item_count)+" Der er klikke 'Ja' til 'Ændring af original moms'")
+                            
                             sbar = obj_sess.findById("wnd[0]/sbar")
                             print(str(globals.item_count)+" invoiceNo: "+invoiceNo+" - TYPE: "+sbar.MessageType+" - "+sbar.Text)
                             orchestrator_connection.log_trace(str(globals.item_count)+" TYPE: "+sbar.MessageType+" - "+sbar.Text)
@@ -628,7 +629,7 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
                     window = app.window(title_re="Bilagsvisning")
                     window.set_focus()
                     orchestrator_connection.log_trace(str(globals.item_count)+" Bilagsvisning time2: "+datetime.datetime.now().strftime("%M-%S"))
-                    reset.kill_webview2(orchestrator_connection) #Hvis aktiv åbner og lukker Teams efter hvert kø-element
+                    reset.kill_webview2(orchestrator_connection)
                     time.sleep(1)
                     obj_sess = get_client_func.get_client()
                     obj_sess.findById("wnd[0]/usr/cntlSWU20300CONTAINER/shellcont/shell").sapEvent("","","SAPEVENT:DECI:0002")

@@ -249,8 +249,7 @@ def open_all(orchestrator_connection: OrchestratorConnection) -> None:
     time.sleep(3)
     open_SAP(driver)
     """
-    if not globals.aktuel_Queue == "Bogholderbakke_FakturaKontrolCenter":
-        goto_bogholderbakker_i_SAP()
+    goto_bogholderbakker_i_SAP()
     """
     
     print("Opening all applications - end")
